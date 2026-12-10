@@ -38,6 +38,32 @@ theme name stays `codex-chat`. This intentionally preserves existing settings an
 selection; do not install the original Codex Skin alongside this replacement.
 Command-palette preferences now use the **Hermes Quiet:** prefix.
 
+## Hermes Desktop 1.0
+
+Version 1.10.0 supports the Portal shell's native composer areas, dictation and
+conversation layouts, and sidebar density tokens. Existing `codex-chat-look`
+preferences and `codex-chat` theme selection are preserved; the classic-shell
+rules remain available. Legacy chrome customizations that target removed native
+markup are not treated as replacements for Portal's controls.
+
+To run Portal regressions against an extracted installed Hermes stylesheet:
+
+```sh
+HERMES_V1_CSS=/absolute/path/to/main.css \
+CHROME_BIN='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' \
+node --test test/hermes-v1-portal-runtime.test.mjs
+```
+
+## Styling contract
+
+The Portal cohesion layer uses Hermes' shared font, heading and radius tokens.
+Menus, forms, cards, dialogs and settings keep their native components and
+responsive behavior. Navigation, grouping, dock placement, colors and semantic
+status indicators remain Hermes-owned. Code and logs retain the configured
+monospace face. Only literal-radius legacy sidebar triggers need a small scoped
+fallback; do not add per-page DOM selectors or custom components for styling.
+The existing classic-shell compatibility features remain separate.
+
 ## Ownership and updates
 
 This is a standalone repository, not a GitHub fork. Original source history and

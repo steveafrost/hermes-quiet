@@ -1,5 +1,45 @@
 # Changelog
 
+## [1.11.1] - 2026-12-10
+
+- Align Portal's animated placeholder with the editor's first text line instead of vertically centering it in the multiline field.
+- Share native composer font/line-height tokens between entered text and the placeholder, including scaled chat text.
+- Add glyph-origin regressions at narrow/desktop widths, expanded/unexpanded states and normal/enlarged text scales.
+
+## [1.11.0] - 2026-12-10
+
+- Unify Portal display, body and signal typography through the configured Hermes UI font; retain native monospace for code and logs.
+- Use a quieter shared heading scale and native radius tokens across menus, popovers, cards, forms, settings and panels.
+- Replace redundant badge/navigation radius selectors with the native chip and navigation tokens.
+- Preserve Hermes navigation, grouping, component structure, palette, semantic status colors, focus behavior and the previously approved composer layout.
+- Add shared-component regressions in light/dark modes; no new production components, observers, DOM reconstruction or navigation logic.
+
+## [1.10.3] - 2026-12-10
+
+- Hide the floating Portal status-bar toggle, preserving status information and native command-palette actions.
+
+## [1.10.2] - 2026-12-10
+
+- Keep Portal composer text above a stable lower action row, including empty and single-line drafts; retain native voice/dictation modes.
+- Remove double composer padding and align compact round controls without changing model, effort, or send handlers.
+- Apply consistent Quiet rounding to Portal controls and navigation.
+- Paint the lower chat well and dock fade with the transcript background instead of exposing darker corner blocks.
+- Add layout, background, rounding, focus and click regressions for desktop and narrow widths.
+
+## [1.10.1] - 2026-12-10
+
+- Remove the 52px classic profile-header spacer from Portal's native sidebar; its titlebar contribution is hidden/inert there.
+- Isolate persisted long-prompt expansion between gateways while retaining existing local settings.
+- Subscribe the fleet dropdown to connection identity so same-profile gateway changes repaint its label and selection.
+- Add regressions for each fix and inspect the running renderer through a temporary read-only diagnostic plugin.
+
+## [1.10.0] - 2026-12-10
+
+- Support Hermes Desktop 1.0's Portal composer without replacing its named grid areas or dictation/conversation layouts.
+- Apply reversible 28px compact / 32px comfortable sidebar density to Portal session rows and retain native working/attention indicators.
+- Preserve Catppuccin theme identity, stored preferences, and classic-shell compatibility.
+- Add Portal browser regressions, optionally run against the installed Hermes stylesheet with HERMES_V1_CSS.
+
 ## [1.9.7] - 2026-10-01
 
 - Establish Hermes Quiet as an independent steveafrost/hermes-quiet codebase.

@@ -4,7 +4,7 @@ import { jsx } from 'react/jsx-runtime'
 
 const ID = 'codex-chat-look'
 const STYLE_ID = `${ID}-styles`
-const BUILD_ID = 'v1.9.7'
+const BUILD_ID = 'v1.11.1'
 const STORAGE_PREFIX = `${ID}:turn:`
 const LONG_USER_STATE_SUFFIX = ':long-user-expanded'
 const MAX_PERSISTED_LONG_USER_STATES = 250
@@ -199,6 +199,15 @@ html[data-codex-chat-look='true'] [contenteditable='true'] {
 html[data-codex-chat-look='true'] [data-slot='aui_thread-viewport'],
 html[data-codex-chat-look='true'] [data-slot='aui_thread-content'] {
   background: var(--codex-color-chat) !important;
+}
+
+/* Paint the whole chat well, not only its shorter scrolling transcript.
+   Portal's transparent lower gutter otherwise reveals the darker chrome as
+   corner blocks, and its dock fade introduces a second mismatched surface. */
+html[data-codex-chat-look='true'][data-shell='portal'] [data-chat-surface],
+html[data-codex-chat-look='true'][data-shell='portal'] [data-chat-surface] [data-slot='composer-bounds'],
+html[data-codex-chat-look='true'][data-shell='portal'] [data-slot='composer-dock'][data-redesigned-composer]:not([data-popped-out])::before {
+  background-color: var(--codex-color-chat) !important;
 }
 
 /* The full-width sticky row is layout only. It never paints or clips the
@@ -601,6 +610,49 @@ html[data-codex-chat-look='true'] [data-streaming='true'] [data-slot='aui_reason
   color: color-mix(in srgb, var(--codex-color-text) 60%, transparent) !important;
 }
 
+/* Keep status information and native palette actions, not its floating toggle. */
+html[data-codex-chat-look='true'][data-shell='portal'] [data-slot='portal-status-bar-toggle'] {
+  display: none !important;
+}
+
+/* Shared native Portal tokens are the theme contract: headings, menus,
+   forms, settings, alerts and panels consume the same values without per-page
+   selectors, replacement components, or new DOM/runtime behavior. */
+html[data-codex-chat-look='true'][data-shell='portal'] {
+  --portal-font-display: var(--dt-font-sans, ${SYSTEM_FONT});
+  --portal-font-body: var(--dt-font-sans, ${SYSTEM_FONT});
+  --portal-font-signal: var(--dt-font-sans, ${SYSTEM_FONT});
+  --portal-type-display-xl-size: 1.75rem;
+  --portal-type-display-lg-size: 1.5rem;
+  --portal-type-display-md-size: 1.25rem;
+  --portal-type-display-sm-size: 1.125rem;
+  --portal-tracking-title: -.02em;
+  --portal-tracking-display: -.02em;
+  --portal-tracking-chip: normal;
+  --portal-tracking-caption: normal;
+  --portal-radius-control: 8px;
+  --portal-radius-chip: 8px;
+  --portal-radius-card: 12px;
+  --portal-radius-surface: 12px;
+  --portal-radius-floating: 12px;
+  --portal-radius-panel: 12px;
+  --portal-radius-composer: 21px;
+  --portal-radius-settings-card: var(--portal-radius-card);
+  --portal-radius-settings-link: 10px;
+  --portal-radius-settings-nav-row: 10px;
+}
+/* Literal-radius legacy triggers are the one native token exception. */
+html[data-codex-chat-look='true'][data-shell='portal'] [data-slot='sidebar'] button[data-slot]:not([data-slot='row-button']) {
+  border-radius: var(--portal-radius-control) !important;
+}
+html[data-codex-chat-look='true'][data-shell='portal'] [data-slot='global-nav'] {
+  --nav-row-radius: 10px;
+}
+html[data-codex-chat-look='true'][data-shell='portal'] [data-portal-composer]
+  :is([data-slot='portal-composer-model-slot'] button, .portal-composer-attach, .portal-composer-mic, .portal-composer-voice-toggle) {
+  border-radius: 999px !important;
+}
+
 /* Codex sidebar geometry, painted by the active Hermes theme. */
 html[data-codex-chat-look='true'] [data-tree-group='grp-sessions'],
 html[data-codex-chat-look='true'] [data-slot='sidebar'],
@@ -880,6 +932,34 @@ html[data-codex-chat-look='true'][data-codex-sidebar-density='compact'] [data-sl
 html[data-codex-chat-look='true'][data-codex-sidebar-density='compact'] [data-slot='sidebar'] [class~='group/section'] {
   padding-top: 8px !important;
   padding-bottom: 4px !important;
+}
+
+/* Hermes 1.0 Portal sidebar uses semantic slots and its own density tokens,
+   not classic .row-hover nodes. Keep native reorder/actions and live status. */
+html[data-codex-chat-look='true'][data-shell='portal'] [data-slot='sidebar'] {
+  --portal-sidebar-chat-row: 32px;
+  --portal-sidebar-chat-size: 14px;
+  --portal-sidebar-chat-radius: 10px;
+  --portal-sidebar-row-radius: 10px;
+  --portal-sidebar-hover: var(--codex-sidebar-hover);
+  --portal-sidebar-row-selected: var(--codex-sidebar-active);
+  --portal-sidebar-chat-ink: var(--codex-sidebar-label);
+  --portal-sidebar-meta: var(--codex-sidebar-muted);
+}
+html[data-codex-chat-look='true'][data-shell='portal'][data-codex-sidebar-density='compact'] [data-slot='sidebar'] {
+  --portal-sidebar-chat-row: 28px;
+}
+html[data-codex-chat-look='true'][data-shell='portal'] [data-slot='sidebar'] .portal-session-row {
+  min-height: var(--portal-sidebar-chat-row) !important;
+}
+html[data-codex-chat-look='true'][data-shell='portal'] [data-slot='sidebar'] .portal-session-title {
+  font-size: 14px !important;
+  line-height: 20px !important;
+  font-weight: 400 !important;
+}
+html[data-codex-chat-look='true'][data-shell='portal'] [data-slot='sidebar']
+  .portal-session-row > [data-slot='session-status'][data-state='idle'] {
+  display: none !important;
 }
 
 /* Dates are captions, not bold tracked micro-headlines. */
@@ -1314,12 +1394,53 @@ html[data-codex-chat-look='true'] [data-slot='composer-fade']:has(> [data-codex-
   overflow: visible !important;
 }
 
-html[data-codex-chat-look='true'] [data-slot='composer-fade'] > div:last-child {
+/* Hermes 1.0 Portal owns different named areas and voice-state layouts.
+   Apply the legacy grid only to the classic composer, never its Portal body. */
+html[data-codex-chat-look='true'] [data-slot='composer-fade'] > div:last-child:not([data-slot='portal-composer-body']) {
   grid-template-columns: auto 1fr auto !important;
   grid-template-areas: "input input input" "menu . controls" !important;
   align-items: center !important;
   row-gap: 0 !important;
   column-gap: 5px !important;
+}
+
+/* Portal's own compact composer switches its grid after two lines. Quiet
+   always gives text a full row and actions a stable lower row. Audio modes
+   retain their native strip/flex layouts and all original handlers. */
+html[data-codex-chat-look='true'][data-shell='portal'] [data-portal-composer]
+  [data-slot='portal-composer-body']:not([data-dictating]):not([data-voice-active]) {
+  grid-template-columns: auto minmax(0, 1fr) auto !important;
+  grid-template-areas: "q q q" "chips chips chips" "field field field" "add . tools" !important;
+  row-gap: 0 !important;
+  column-gap: 6px !important;
+  align-items: center !important;
+}
+html[data-codex-chat-look='true'][data-shell='portal'] [data-portal-composer] [data-slot='composer-surface'] {
+  /* The native surface and the existing Quiet fade otherwise pad twice. */
+  padding: 0 !important;
+  --composer-control-size: 28px;
+  --composer-control-primary-size: 28px;
+  --portal-type-composer-size: 14px;
+  --portal-type-composer-line: 20px;
+}
+html[data-codex-chat-look='true'][data-shell='portal'] [data-portal-composer]
+  [data-slot='portal-composer-body']:not([data-dictating]):not([data-voice-active]) .portal-composer-field {
+  padding: 0 4px 6px !important;
+}
+html[data-codex-chat-look='true'][data-shell='portal'] [data-portal-composer]
+  [data-slot='portal-composer-body']:not([data-dictating]):not([data-voice-active]) [data-slot='composer-rich-input'] {
+  min-height: 44px !important;
+  font-size: calc(var(--portal-type-composer-size) * var(--chat-text-scale-relative, 1)) !important;
+  line-height: calc(var(--portal-type-composer-line) * var(--chat-text-scale-relative, 1)) !important;
+}
+/* The native overlay centers in a compact single-row field. In Quiet's
+   multiline field its origin must match the editor's 2px top/4px inline
+   padding instead, including after Portal toggles its expanded marker. */
+html[data-codex-chat-look='true'][data-shell='portal'] [data-portal-composer] [data-slot='portal-composer-placeholder'] {
+  top: 2px !important;
+  margin-top: 0 !important;
+  left: 4px !important;
+  right: 4px !important;
 }
 
 html[data-codex-chat-look='true'] [data-codex-edit-banner='true'] {
@@ -2347,7 +2468,9 @@ html[data-codex-chat-look='true'] [data-tree-split]
 /* A native SDK dropdown in the permanent titlebar contribution slot. CSS
    anchors place it in the sidebar without moving any React-owned nodes. */
 html[data-codex-chat-look='true'] [data-slot='sidebar'] { anchor-name: --codex-profile-sidebar; }
-html[data-codex-chat-look='true']:has([data-codex-profile-header]) [data-slot='sidebar-content']::before {
+/* Portal keeps classic titlebar contributions hidden/inert; its native agent
+   heading owns the sidebar. Reserve the custom header lane in classic only. */
+html[data-codex-chat-look='true']:not([data-shell='portal']):has([data-codex-profile-header]) [data-slot='sidebar-content']::before {
   content: ''; display: block; flex: 0 0 52px;
 }
 html[data-codex-chat-look='true'] [data-codex-profile-header] {
@@ -2499,7 +2622,10 @@ function isProvisionalTurn(pair) {
 }
 
 function currentTurnScope() {
-  return { profile: currentProfileScope(), routeId: routedStoredSessionId() }
+  return {
+    profile: currentProfileScope(), routeId: routedStoredSessionId(),
+    connectionId: String(host.state.connectionId?.get?.() || host.activeConnectionId?.() || 'local')
+  }
 }
 
 function turnStorageKey(pair) {
@@ -2510,7 +2636,10 @@ function turnStorageKey(pair) {
   const scope = currentTurnScope()
   const sessionId = scope.routeId || currentRuntimeSessionId()
   if (!sessionId) return null
-  const profile = encodeURIComponent(scope.profile)
+  // Keep existing local keys; remote gateways need their own namespace even
+  // when a copied session has the same profile/session/message identifiers.
+  const profile = encodeURIComponent(scope.connectionId === 'local'
+    ? scope.profile : `${scope.connectionId}::${scope.profile}`)
   const session = encodeURIComponent(sessionId)
   return `${STORAGE_PREFIX}${profile}:${session}:${encodeURIComponent(messageId)}`
 }
@@ -4187,6 +4316,9 @@ async function loadFleetHeaderData() {
 
 function CodexProfileHeader() {
   const active = useValue(host.state.profile)
+  // Socket status and profile name can both remain unchanged when moving
+  // between two gateways' default profiles. Subscribe to route identity too.
+  useValue(host.state.connectionId || host.state.profile)
   useValue(host.state.gateway)
   const [open, setOpen] = useState(false)
   const [pending, setPending] = useState(null)
